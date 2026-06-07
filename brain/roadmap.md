@@ -1,0 +1,13 @@
+# Roadmap
+
+## Now: Batch One Static Review Desk
+Deliver the first executable local MVP using index.html, styles.css, and app.js. The milestone is complete when a freelancer can open the page, review realistic seed invoices, search client names and notes, combine all required filters, select an invoice, and see a rule-derived next follow-up recommendation. The UI should be polished, responsive, keyboard navigable, and honest about being a local review tool. Review gate: verify search, each filter category, combined filters, selected detail updates, empty state behavior, visible keyboard focus, responsive layout at mobile and desktop widths, and no console errors.
+
+## Next: Review Quality and Workflow Refinement
+After the static MVP works, improve the decision quality without adding backend scope. Candidate improvements include clearer rule explanations, better risk/action grouping, richer seed scenarios, saved example filter presets represented as static buttons, and stronger visual hierarchy for overdue and high-value invoices. Add lightweight local unit-style checks for pure helper functions if the code structure warrants it. Review gate: confirm that every recommendation can be traced to fields on the selected invoice, that risk labels remain consistent with action rationale, and that no deferred features appear as fake active workflows.
+
+## Later: Productization Paths
+If users need this beyond curated local review, evaluate persistence, imports, exports, and account-backed invoice sources as separate product decisions. A future version may support CSV import, local storage preferences, reviewed state, external accounting integrations, PDF previews, or email draft generation. These should not be bundled into the MVP because each changes trust, privacy, error handling, and support requirements. Review gate: before adding any integration or persistence, define source-of-truth ownership, data validation rules, failure states, privacy expectations, and whether the product remains local-first or becomes a connected application.
+
+## Review Gates Across Milestones
+Every milestone must preserve the core boundary: the product helps inspect and decide, but does not process money, send messages, issue tax advice, or pretend to manage accounts. Any new interaction that sounds like execution must either be deferred or reframed as guidance. Accessibility and responsive behavior remain release criteria rather than polish items.
