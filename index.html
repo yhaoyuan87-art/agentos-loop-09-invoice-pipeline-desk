@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice Pipeline Desk</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">AgentOS Loop 09</p>
+        <h1 id="page-title">Invoice Pipeline Desk</h1>
+      </div>
+      <p class="header-note">Local review desk for freelancer invoice follow-up decisions.</p>
+    </header>
+
+    <main class="app-shell">
+      <section class="toolbar-panel" aria-labelledby="filters-title">
+        <div class="section-heading">
+          <h2 id="filters-title">Review filters</h2>
+          <div class="filter-actions">
+            <span class="status-pill" id="invoice-count">Seeded</span>
+            <button class="ghost-button compact" id="reset-filters" type="button" aria-label="Clear all invoice filters">Clear</button>
+          </div>
+        </div>
+
+        <form class="filter-grid" aria-label="Invoice review filters">
+          <label class="field">
+            <span>Search client, invoice, note, or action</span>
+            <input id="invoice-search" type="search" name="q" placeholder="Try Apex, portal, disputed" autocomplete="off" aria-describedby="results-summary">
+          </label>
+
+          <label class="field">
+            <span>Client type</span>
+            <select id="client-type-filter" name="clientType">
+              <option value="all">All client types</option>
+              <option value="agency">Agency</option>
+              <option value="direct business">Direct business</option>
+              <option value="nonprofit">Nonprofit</option>
+              <option value="startup">Startup</option>
+              <option value="retainer client">Retainer client</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Invoice status</span>
+            <select id="status-filter" name="status">
+              <option value="all">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="sent">Sent</option>
+              <option value="viewed">Viewed</option>
+              <option value="overdue">Overdue</option>
+              <option value="disputed">Disputed</option>
+              <option value="paid">Paid</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Amount band</span>
+            <select id="amount-band-filter" name="amountBand">
+              <option value="all">Any amount</option>
+              <option value="small">Under $2,500</option>
+              <option value="standard">$2,500-$7,499</option>
+              <option value="high">$7,500-$14,999</option>
+              <option value="critical">$15,000+</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Due window</span>
+            <select id="due-window-filter" name="dueWindow">
+              <option value="all">Any due window</option>
+              <option value="overdue">Overdue</option>
+              <option value="dueSoon">Due in 7 days</option>
+              <option value="upcoming">Due later</option>
+              <option value="paid">Paid or settled</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Delivery method</span>
+            <select id="delivery-filter" name="delivery">
+              <option value="all">Any delivery</option>
+              <option value="email">Email</option>
+              <option value="client portal">Client portal</option>
+              <option value="accounting link">Accounting link</option>
+              <option value="manual handoff">Manual handoff</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Risk</span>
+            <select id="risk-filter" name="risk">
+              <option value="all">Any risk</option>
+              <option value="high">High risk</option>
+              <option value="medium">Medium risk</option>
+              <option value="low">Low risk</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Follow-up state</span>
+            <select id="action-state-filter" name="actionState">
+              <option value="all">Any follow-up</option>
+              <option value="urgent">Urgent follow-up</option>
+              <option value="resolve">Resolve dispute</option>
+              <option value="monitor">Monitor</option>
+              <option value="prepare">Prepare</option>
+              <option value="settled">Settled</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <section class="results-panel" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="results-title">Invoice results</h2>
+            <p id="results-summary">Showing seeded invoices for local review.</p>
+          </div>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <h3>No invoices match these filters</h3>
+          <p>Broaden the client, status, due, delivery, risk, or follow-up filters, or clear the active filters to return seeded invoices.</p>
+        </div>
+
+        <div
+          class="invoice-list"
+          id="invoice-list"
+          role="listbox"
+          tabindex="0"
+          aria-label="Invoice results"
+          aria-describedby="results-summary"
+          aria-live="polite"
+        ></div>
+      </section>
+
+      <aside class="detail-panel" aria-labelledby="detail-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Selected invoice</p>
+            <h2 id="detail-title">No invoice selected</h2>
+          </div>
+          <span class="risk-badge" id="detail-risk">Idle</span>
+        </div>
+
+        <div class="detail-empty" id="detail-empty">
+          <h3>Select an invoice to inspect it</h3>
+          <p>Review invoice facts and the rule-derived follow-up recommendation.</p>
+        </div>
+
+        <div class="detail-content" id="detail-content" hidden>
+          <dl class="detail-metrics">
+            <div>
+              <dt>Invoice</dt>
+              <dd id="detail-number"></dd>
+            </div>
+            <div>
+              <dt>Amount</dt>
+              <dd id="detail-amount"></dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd id="detail-status"></dd>
+            </div>
+          </dl>
+
+          <dl class="fact-grid" aria-label="Invoice facts">
+            <div>
+              <dt>Client type</dt>
+              <dd id="detail-client-type"></dd>
+            </div>
+            <div>
+              <dt>Amount band</dt>
+              <dd id="detail-amount-band"></dd>
+            </div>
+            <div>
+              <dt>Due date</dt>
+              <dd id="detail-due-date"></dd>
+            </div>
+            <div>
+              <dt>Due window</dt>
+              <dd id="detail-due-window"></dd>
+            </div>
+            <div>
+              <dt>Delivery</dt>
+              <dd id="detail-delivery"></dd>
+            </div>
+          </dl>
+
+          <div class="detail-block">
+            <h3>Invoice note</h3>
+            <p id="detail-note"></p>
+          </div>
+
+          <div class="detail-block">
+            <h3>Recommended follow-up</h3>
+            <p id="detail-action"></p>
+            <p class="rationale" id="detail-rationale"></p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
